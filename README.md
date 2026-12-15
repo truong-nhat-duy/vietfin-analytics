@@ -1,7 +1,7 @@
 <div align="center">
 
 # VIETFIN ANALYTICS
-### Enterprise Financial Intelligence & Analytical Data Platform for the Vietnamese Stock Market
+### Financial statement data pipeline for companies listed in Vietnam
 
 <img src="logo.jpg" alt="VietFin Analytics Logo" width="200" style="border-radius: 50%;">
 
@@ -9,26 +9,27 @@
 [![OLAP Engine](https://img.shields.io/badge/Engine-DuckDB-FFF000?style=flat&logo=duckdb&logoColor=black)](https://duckdb.org/)
 [![Cloud Data Warehouse](https://img.shields.io/badge/Cloud-MotherDuck-FF6B00?style=flat)](https://motherduck.com/)
 [![Architecture](https://img.shields.io/badge/Architecture-Medallion-blueviolet?style=flat)]()
-[![Data Quality](https://img.shields.io/badge/Governance-Enforced-success?style=flat)]()
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 
 
-*An end-to-end, enterprise-grade ETL/ELT pipeline implementing Medallion Architecture to collect, clean, model, and serve financial statement data across all Vietnamese public exchanges (HOSE, HNX, UPCOM).*
+*A Python ETL pipeline, organised in bronze, silver and gold layers, that collects, cleans and serves financial statement data for companies listed on HOSE, HNX and UPCoM. A research data tool, in development.*
 
 </div>
 
 ---
 
-## 📌 Executive Summary
+## 📌 Summary
 
-**VietFin Analytics** is a scalable Data Engineering and Analytical Engine designed to standardize and process corporate financial statements from public markets in Vietnam. Built upon the **Medallion Data Lakehouse Architecture**, the platform ingests unstructured and semi-structured financial reporting metrics, standardizes them under the Vietnamese Accounting Standards (VAS) framework, and serves aggregated financial metrics via cloud-native OLAP engines (**MotherDuck / DuckDB**).
+**VietFin Analytics** collects the financial statements of companies listed in Vietnam, maps line items to a common schema under the Vietnamese Accounting Standards (VAS), and serves standardised tables and financial ratios through DuckDB (locally) and MotherDuck (cloud). It was built to supply firm-level financial data for the author's economic research.
 
-### Core Capabilities & Technical Metrics
-* **Scale & Volume:** Manages **820,000+ granular financial statement line items** spanning balance sheets, income statements, and cash flow reports across the entire Vietnamese equity market.
-* **Storage & Compute Paradigm:** Employs columnar local storage (**Apache Parquet**) for high-performance localized I/O, seamlessly integrated with **MotherDuck Cloud DW** for serverless, distributed analytical querying.
-* **Feature Engineering (Gold Layer):** Automated calculation of corporate performance, liquidity, and leverage ratios, including Return on Equity (**ROE**), Return on Assets (**ROA**), Debt-to-Equity (**D/E**), Gross Profit Margin, and Net Profit Margin.
-* **Data Governance & Provenance:** Full auditability via immutable tracking metadata (`source_name`, `retrieved_at`, `document_hash`), combined with strict execution rate-limiting.
+**Status:** in development; not production software. No data are stored in this repository.
+
+### Main features
+* **Coverage:** about 820,000 financial statement line items (balance sheets, income statements, cash flow statements) at the author's last full run; this figure is author-reported and cannot be checked from this repository.
+* **Storage:** local Parquet files, with optional sync to MotherDuck for cloud queries.
+* **Gold layer:** calculation of performance, liquidity and leverage ratios, including Return on Equity (**ROE**), Return on Assets (**ROA**), Debt-to-Equity (**D/E**), Gross Profit Margin, and Net Profit Margin.
+* **Provenance:** each record carries `source_name`, `retrieved_at` and `document_hash`; collection is rate-limited.
 
 ---
 
