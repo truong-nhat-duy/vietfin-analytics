@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>VietFin Analytics — Vietnam Corporate Financial Intelligence</title>
+  <meta name="description" content="Enterprise Financial Intelligence & Analytical Engine for Vietnamese Publicly Listed Companies (HOSE, HNX, UPCOM) built on Medallion Data Lakehouse Architecture and DuckDB/MotherDuck OLAP.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+  <div id="prog"></div>
+  <header class="top">
+    <div class="wrap">
+      <nav>
+        <a href="#summary" class="cta-paper"><span class="vi-only">💠 VietFin Overview</span><span class="en-only">💠 VietFin Overview</span></a>
+        <a href="#medallion"><span class="vi-only">Kiến trúc Medallion</span><span class="en-only">Medallion Architecture</span></a>
+        <a href="#ratios"><span class="vi-only">Chỉ số Tài chính</span><span class="en-only">Financial Ratios</span></a>
+        <a href="#gis"><span class="vi-only">Bản đồ Cụm Doanh nghiệp</span><span class="en-only">Corporate GIS Cluster</span></a>
+        <a href="#quant"><span class="vi-only">ML & Định giá</span><span class="en-only">ML & Quant Valuation</span></a>
+        <a href="#agensi"><span class="vi-only">Agensi.io Skill</span><span class="en-only">Agensi.io Skill</span></a>
+        <a href="#policy"><span class="vi-only">Chuẩn mực VAS & Thể chế</span><span class="en-only">VAS Standards & Policy</span></a>
+      </nav>
+      <div class="ctrl">
+        <button id="bvi" class="on" type="button">VI</button>
+        <button id="ben" type="button">EN</button>
+        <button id="bth" type="button" aria-label="theme">◐</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero" id="summary">
+      <div class="badges">
+        <span class="badge">Medallion Data Lakehouse</span>
+        <span class="badge">DuckDB / MotherDuck OLAP</span>
+        <span class="badge">VAS Standardized</span>
+        <span class="badge">Agensi.io Agent Skill</span>
+        <span class="badge">HOSE · HNX · UPCOM</span>
+      </div>
+      <h1 class="vi-only">VietFin Analytics: Hệ thống Trí tuệ Tài chính Doanh nghiệp Niêm yết Việt Nam (2015–2024)</h1>
+      <h1 class="en-only">VietFin Analytics: Enterprise Corporate Financial Intelligence Platform for Vietnamese Equity Markets</h1>
+      <p class="sub">Trương Nhật Duy · VietFin Project · <a href="https://github.com/truong-nhat-duy/vietfin-analytics" target="_blank" rel="noopener">GitHub Repository</a></p>
+      <div class="hero-actions">
+        <a href="https://vietfin-analytics.streamlit.app" target="_blank" rel="noopener" class="btn-primary">🚀 <span class="vi-only">Mở App Streamlit Live</span><span class="en-only">Launch Streamlit App</span></a>
+        <a href="#agensi" class="btn-secondary">🤖 <span class="vi-only">Gói Agensi.io Agent Skill</span><span class="en-only">Agensi.io Agent Skill</span></a>
+        <a href="#quant" class="btn-secondary">🧮 <span class="vi-only">Khám phá Mô hình Định giá</span><span class="en-only">Explore Quant Models</span></a>
+        <a href="https://github.com/truong-nhat-duy/vietfin-analytics" target="_blank" rel="noopener" class="btn-secondary">💻 <span class="vi-only">Mã nguồn GitHub</span><span class="en-only">GitHub Source Code</span></a>
+      </div>
+    </section>
+
+    <div class="banner">
+      <strong class="vi-only">Hệ thống Dữ liệu Tài chính Doanh nghiệp Niêm yết Chuẩn hóa.</strong>
+      <strong class="en-only">Standardized Financial Data Engine for Vietnamese Listed Firms.</strong>
+      <span class="vi-only">Tự động thu thập, chuẩn hóa theo Chuẩn mực Kế toán Việt Nam (VAS) và truy vấn tốc độ cao qua MotherDuck/DuckDB OLAP.</span>
+      <span class="en-only">Automated ETL/ELT pipeline implementing Medallion Architecture (VAS aligned) powered by MotherDuck/DuckDB OLAP.</span>
+    </div>
+
+    <div class="kpi-strip">
+      <div class="kpi-tile"><span class="kpi-val" id="kpi-items">820,000+</span><span class="kpi-lbl"><span class="vi-only">Dòng BCTC Chi tiết Chuẩn hóa</span><span class="en-only">Standardized Financial Line Items</span></span></div>
+      <div class="kpi-tile"><span class="kpi-val" id="kpi-firms">1,525</span><span class="kpi-lbl"><span class="vi-only">Doanh nghiệp Niêm yết Toàn thị trường</span><span class="en-only">Total Publicly Listed Companies</span></span></div>
+      <div class="kpi-tile"><span class="kpi-val">HOSE · HNX · UPCOM</span><span class="kpi-lbl"><span class="vi-only">Độ phủ Sàn Giao dịch</span><span class="en-only">Exchanges Covered</span></span></div>
+      <div class="kpi-tile"><span class="kpi-val">10 Năm (2015–2024)</span><span class="kpi-lbl"><span class="vi-only">Chiều sâu Chuỗi Thời gian BCTC</span><span class="en-only">Financial Statement Time-Series Depth</span></span></div>
+    </div>
+
+    <!-- 1. KIẾN TRÚC MEDALLION LAKEHOUSE -->
+    <section id="medallion">
+      <h2><span class="vi-only">1. Kiến trúc Dữ liệu Medallion Lakehouse & OLAP Engine</span><span class="en-only">1. Medallion Lakehouse Architecture & OLAP Engine</span></h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3><span class="vi-only">Quy trình Xử lý Dữ liệu 3 Tầng (Bronze → Silver → Gold)</span><span class="en-only">3-Tier Data Pipeline (Bronze → Silver → Gold)</span></h3>
+          <ul class="vi-only">
+            <li><strong>Bronze Layer (Raw Staging):</strong> Lưu trữ immutable định dạng Parquet/JSON thô thu thập từ các API thị trường, bảo toàn tính nguyên bản và kiểm tra truy xuất nguồn gốc (`retrieved_at`, `source_name`).</li>
+            <li><strong>Silver Layer (Normalized Model):</strong> Khử trùng lặp, chuẩn hóa kiểu dữ liệu, ánh xạ các khoản mục Bảng cân đối, KQKD, LCTT về hệ quy chiếu Chuẩn mực Kế toán Việt Nam (`silver_financials`).</li>
+            <li><strong>Gold Layer (Feature Store & OLAP):</strong> Tự động tính toán các chuỗi chỉ số tài chính, tỷ lệ sinh lời, đòn bẩy và định giá (`gold_financial_ratios`), tối ưu cho MotherDuck Cloud DW & Streamlit.</li>
+          </ul>
+          <ul class="en-only">
+            <li><strong>Bronze Layer (Raw Staging):</strong> Immutable raw Parquet/JSON files preserving origin metadata (`retrieved_at`, `source_name`).</li>
+            <li><strong>Silver Layer (Normalized Model):</strong> Deduplicated, type-casted financial line items standardized under Vietnamese Accounting Standards (VAS).</li>
+            <li><strong>Gold Layer (Feature Store & OLAP):</strong> Aggregated financial ratios, profitability metrics, and leverage indicators optimized for MotherDuck Cloud DW & Streamlit.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3><span class="vi-only">Phân bổ Doanh nghiệp Niêm yết theo Sàn</span><span class="en-only">Listed Company Distribution by Exchange</span></h3>
+          <div id="chart-exchanges" style="height:300px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. PHÂN TÍCH CHỈ SỐ TÀI CHÍNH CỐT LÕI -->
+    <section id="ratios">
+      <h2><span class="vi-only">2. Chỉ số Tài chính & So sánh Hiệu quả Hoạt động</span><span class="en-only">2. Financial Ratios & Performance Benchmarking</span></h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3><span class="vi-only">Phân bổ Ngành nghề Doanh nghiệp Niêm yết</span><span class="en-only">Sector Distribution of Listed Firms</span></h3>
+          <div id="chart-sectors" style="height:360px;"></div>
+        </div>
+        <div class="card">
+          <h3><span class="vi-only">Top Doanh nghiệp Tiêu biểu về ROE & Biên LN</span><span class="en-only">Top Performers by ROE & Profit Margin</span></h3>
+          <div id="chart-top-roe" style="height:360px;"></div>
+        </div>
+      </div>
+
+      <div class="card scroll">
+        <div class="table-header">
+          <h3><span class="vi-only">Bảng Chỉ số Tài chính Doanh nghiệp Đầu ngành (Gold Layer)</span><span class="en-only">Gold Layer Financial Metrics for Top Listed Companies</span></h3>
+          <input id="ticker-search" type="search" placeholder="Lọc mã cổ phiếu hoặc tên công ty...">
+        </div>
+        <table class="data-table" id="ratios-table">
+          <thead>
+            <tr>
+              <th>Ticker</th>
+              <th>Doanh nghiệp</th>
+              <th>Sàn</th>
+              <th>Ngành</th>
+              <th>ROE (%)</th>
+              <th>ROA (%)</th>
+              <th>D/E Ratio</th>
+              <th>Biên LN Gộp (%)</th>
+              <th>Biên LN Ròng (%)</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. BẢN ĐỒ PHÂN BỔ KHÔNG GIAN (GIS) -->
+    <section id="gis">
+      <h2><span class="vi-only">3. Phân tích Không gian GIS & Cụm Doanh nghiệp</span><span class="en-only">3. Corporate GIS Spatial & Cluster Analysis</span></h2>
+      <div class="card">
+        <h3><span class="vi-only">Bản đồ Phân bố Trụ sở Doanh nghiệp & Vùng Kinh tế Trọng điểm (KEZ)</span><span class="en-only">Corporate Headquarters Distribution & Key Economic Zones (KEZ)</span></h3>
+        <div id="map-vietfin" style="height:520px;border-radius:8px;"></div>
+      </div>
+    </section>
+
+    <!-- 4. MACHINE LEARNING & ĐỊNH GIÁ QUAN T -->
+    <section id="quant">
+      <h2><span class="vi-only">4. Machine Learning, Định giá Quant & Phát hiện Bất thường</span><span class="en-only">4. Machine Learning, Quant Valuation & Anomaly Detection</span></h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3><span class="vi-only">Mô hình Định giá Chiết khấu Dòng tiền (DCF)</span><span class="en-only">Discounted Cash Flow (DCF) Valuation Model</span></h3>
+          <p class="desc">Tính toán giá trị nội tại doanh nghiệp dựa trên dòng tiền tự do (FCF), chi phí vốn bình quân WACC và tốc độ tăng trưởng vĩnh viễn $g$.</p>
+          <div style="background:var(--bg);padding:14px;border-radius:8px;border:1px solid var(--bd);">
+            <code>PV = \sum_{t=1}^{n} \frac{FCF_t}{(1+WACC)^t} + \frac{FCF_n (1+g)}{(WACC - g)(1+WACC)^n}</code>
+          </div>
+        </div>
+        <div class="card">
+          <h3><span class="vi-only">Mô hình Cảnh báo Rủi ro Altman Z-Score</span><span class="en-only">Altman Z-Score Bankruptcy Risk Screening</span></h3>
+          <p class="desc">Sử dụng 5 tỷ số tài chính trọng yếu để phân lớp an toàn tài chính (Safe Zone Z > 2.99, Grey Zone 1.81–2.99, Distress Zone Z < 1.81).</p>
+          <div style="background:var(--bg);padding:14px;border-radius:8px;border:1px solid var(--bd);">
+            <code>Z = 1.2 X_1 + 1.4 X_2 + 3.3 X_3 + 0.6 X_4 + 1.0 X_5</code>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. AGENSI.IO AGENT SKILL INTEGRATION -->
+    <section id="agensi">
+      <h2><span class="vi-only">5. Tích hợp Agent Skill trên Sàn Agensi.io</span><span class="en-only">5. Agensi.io Marketplace Agent Skill Integration</span></h2>
+      <div class="card">
+        <h3><span class="vi-only">Kỹ năng vietfin-analytics dành cho Agent AI (Claude Code, Cursor, Codex)</span><span class="en-only">vietfin-analytics Skill Package for AI Agents</span></h3>
+        <p class="desc">
+          Bộ kỹ năng được đóng gói theo chuẩn Agensi.io (dung lượng &lt; 50 MB, file root <code>SKILL.md</code>) giúp các đại lý AI gọi hơn 4.500 công cụ dữ liệu, kết nối MotherDuck/DuckDB và phân tích tài chính tự động.
+        </p>
+        <div class="policy-grid">
+          <div class="policy-box">
+            <h4>1. DuckDB / MotherDuck OLAP</h4>
+            <p>Cho phép Agent thực thi trực tiếp các câu lệnh SQL tra cứu BCTC, tính DuPont 3 nhân tố, kiểm tra nợ vay và tỷ lệ sinh lời.</p>
+          </div>
+          <div class="policy-box">
+            <h4>2. Data Fallback Layer</h4>
+            <p>Tích hợp khóa API Yahoo Finance & Finnhub của Agensi.io giúp người mua dùng ngay mà không cần tài khoản API riêng.</p>
+          </div>
+          <div class="policy-box">
+            <h4>3. Zero Disk Persistence</h4>
+            <p>Toàn bộ tài nguyên ngữ cảnh và kỹ năng tải động qua bộ nhớ tạm volatile, bảo đảm an toàn dữ liệu và bản quyền mã nguồn.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. CHUẨN MỰC KẾ TOÁN & THỂ CHẾ -->
+    <section id="policy">
+      <h2><span class="vi-only">6. Chuẩn mực Kế toán Việt Nam (VAS) & Khung Thể chế</span><span class="en-only">6. Vietnamese Accounting Standards (VAS) & Governance</span></h2>
+      <div class="card">
+        <h3><span class="vi-only">Chuẩn hóa Dữ liệu BCTC theo VAS & Minh bạch Thông tin</span><span class="en-only">VAS Financial Standardization & Corporate Transparency</span></h3>
+        <ul class="vi-only">
+          <li><strong>Thống nhất Mẫu biểu BCTC:</strong> Ánh xạ chuẩn mực giữa doanh nghiệp sản xuất, ngân hàng và công ty chứng khoán theo Thông tư 200/2014/TT-BTC.</li>
+          <li><strong>Auditability & Provenance:</strong> Mọi bản ghi dữ liệu đều gắn thẻ `source_name`, `retrieved_at`, và `document_hash` để phục vụ kiểm toán dữ liệu.</li>
+          <li><strong>Quản trị Rủi ro Tỷ giá & Lãi suất:</strong> Hỗ trợ phân tích biến động đòn bẩy tài chính trong bối cảnh thị trường tiền tệ biến động.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      VietFin Analytics Platform · Trương Nhật Duy · Fulbright &amp; UEH · GitHub Pages &amp; Streamlit
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

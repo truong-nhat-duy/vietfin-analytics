@@ -1,0 +1,28 @@
+{
+  "description": "Vietnamese Accounting Standards (VAS) line-item mapping from raw Bronze/Silver data to standardized VietFin Analytics fields.",
+  "balance_sheet": {
+    "tổng tài sản": {"item_id": "total_assets", "type": "asset"},
+    "tiền và các khoản tương đương tiền": {"item_id": "cash_and_equivalents", "type": "asset"},
+    "phải thu ngắn hạn": {"item_id": "receivables", "type": "asset"},
+    "tồn kho": {"item_id": "inventory", "type": "asset"},
+    "tài sản cố định": {"item_id": "fixed_assets", "type": "asset"},
+    "nợ phải trả": {"item_id": "total_liabilities", "type": "liability"},
+    "nợ ngắn hạn": {"item_id": "current_liabilities", "type": "liability"},
+    "vốn chủ sở hữu": {"item_id": "total_equity", "type": "equity"},
+    "lợi nhuận giữ lại": {"item_id": "retained_earnings", "type": "equity"}
+  },
+  "income_statement": {
+    "doanh thu thuần": {"item_id": "net_revenue", "type": "revenue"},
+    "lợi nhuận gộp": {"item_id": "gross_profit", "type": "gross_profit"},
+    "lợi nhuận sau thuế": {"item_id": "net_income", "type": "net_income"}
+  },
+  "cash_flow": {
+    "dòng tiền từ hoạt động kinh doanh": {"item_id": "cfo", "type": "cash_flow"},
+    "dòng tiền từ hoạt động đầu tư": {"item_id": "cfi", "type": "cash_flow"},
+    "dòng tiền từ hoạt động tài chính": {"item_id": "cff", "type": "cash_flow"}
+  },
+  "notes": [
+    "item_id values are standardized; raw English/Vietnamese labels may vary by source.",
+    "Any unmatched raw line item should be logged as unmapped rather than dropped."
+  ]
+}

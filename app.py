@@ -122,7 +122,7 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # ==========================================
-# 2. KẾT NỐI DỮ LIỆU MOTHERDUCK
+# 2. KẾT NỐI DỮ LIỆU MOTHERDUCK / LOCAL DUCKDB FALLBACK
 # ==========================================
 load_dotenv()
 try:
@@ -130,15 +130,59 @@ try:
 except Exception:
     md_token = os.getenv("MOTHERDUCK_TOKEN")
 
-if not md_token:
-    st.error(L["err_token"])
-    st.stop()
+
+def _init_local_duckdb():
+    """Fallback sang DuckDB cục bộ hoặc dữ liệu Parquet trong data/gold/."""
+    for candidate in ("data/vietfin.duckdb", "vietfin.db"):
+        if os.path.exists(candidate):
+            local_con = duckdb.connect(candidate, read_only=True)
+            tables = {r[0] for r in local_con.execute("SHOW TABLES").fetchall()}
+            if {"fact_ratio_summary", "dim_company"} & tables:
+                return local_con, f"Local DuckDB ({candidate})"
+            local_con.close()
+
+    # Tạo in-memory DuckDB từ các tệp Parquet cục bộ nếu có
+    gold_dir = os.path.join("data", "gold")
+    mem_con = duckdb.connect(":memory:")
+    parquet_map = {
+        "dim_company": ["dim_company.parquet", "company_master.parquet"],
+        "dim_officers": ["dim_officers.parquet"],
+        "dim_shareholders": ["dim_shareholders.parquet"],
+        "fact_daily_prices": ["fact_daily_prices.parquet"],
+        "fact_ratio_summary": ["fact_ratio_summary.parquet", "financial_ratios.parquet"],
+        "fact_financials": ["fact_financials.parquet"],
+    }
+    loaded = []
+    for tbl, files in parquet_map.items():
+        for fname in files:
+            fpath = os.path.join(gold_dir, fname)
+            if os.path.exists(fpath):
+                mem_con.execute(
+                    f"CREATE OR REPLACE VIEW {tbl} AS SELECT * FROM read_parquet('{fpath.replace(os.sep, '/')}')"
+                )
+                loaded.append(tbl)
+                break
+    if loaded:
+        return mem_con, "Local Parquet (data/gold)"
+    return None, None
+
 
 @st.cache_resource
 def get_db_connection():
-    return duckdb.connect(f"md:vietfin_db?token={md_token}")
+    if md_token:
+        try:
+            md_con = duckdb.connect(f"md:vietfin_db?token={md_token}")
+            md_con.execute("SELECT 1").fetchone()
+            return md_con, "MotherDuck Cloud DW"
+        except Exception:
+            pass
+    return _init_local_duckdb()
 
-con = get_db_connection()
+
+con, db_source_label = get_db_connection()
+if con is None:
+    st.error(L["err_token"])
+    st.stop()
 
 @st.cache_data(ttl=1800)
 def load_gold_ratios():
@@ -164,7 +208,7 @@ def load_gold_ratios():
 
 @st.cache_data(ttl=1800)
 def load_financial_statements(ticker):
-    try: return con.execute(f"SELECT * FROM fact_financials WHERE ticker = '{ticker}'").df()
+    try: return con.execute("SELECT * FROM fact_financials WHERE ticker = ?", [ticker]).df()
     except Exception: return pd.DataFrame()
 
 @st.cache_data(ttl=1800)
@@ -174,17 +218,17 @@ def load_corporate_overview():
 
 @st.cache_data(ttl=1800)
 def load_shareholders(ticker):
-    try: return con.execute(f"SELECT * FROM dim_shareholders WHERE ticker = '{ticker}'").df()
+    try: return con.execute("SELECT * FROM dim_shareholders WHERE ticker = ?", [ticker]).df()
     except Exception: return pd.DataFrame()
 
 @st.cache_data(ttl=1800)
 def load_officers(ticker):
-    try: return con.execute(f"SELECT * FROM dim_officers WHERE ticker = '{ticker}'").df()
+    try: return con.execute("SELECT * FROM dim_officers WHERE ticker = ?", [ticker]).df()
     except Exception: return pd.DataFrame()
 
 @st.cache_data(ttl=1800)
 def load_price_history(ticker):
-    try: return con.execute(f"SELECT * FROM fact_daily_prices WHERE ticker = '{ticker}'").df()
+    try: return con.execute("SELECT * FROM fact_daily_prices WHERE ticker = ?", [ticker]).df()
     except Exception: return pd.DataFrame()
 
 df_raw = load_gold_ratios()
@@ -234,6 +278,7 @@ if existing_features and not df_raw.empty:
     try:
         # Lấy cột lợi nhuận từ Database
         df_all_fin = con.execute("SELECT ticker, report_period, net_income FROM fact_financials").df()
+        df_all_fin = df_all_fin.drop_duplicates(subset=['ticker', 'report_period'])
         # Merge dựa trên mã cổ phiếu và kỳ báo cáo
         df_ml_time = pd.merge(df_ml_time, df_all_fin, on=['ticker', 'report_period'], how='left')
         # Điền 0 cho những dòng không có dữ liệu để tránh lỗi NaN
@@ -287,8 +332,8 @@ with col_logo:
 with col_title:
     st.markdown(f"""
         <div class='header-title'>Bảng Điều Khiển Tài Chính: <span style='color:#2563eb;'>{selected_ticker}</span></div>
-        <div class='header-subtitle'>Financial Dashboard & Analytics <span class='bilingual-tag'>Live Stream</span><br>
-        <small style='color: #94a3b8;'>Truy xuất thời gian thực từ MotherDuck Data Warehouse (Gold Layer)</small></div>
+        <div class='header-subtitle'>Financial Dashboard & Analytics <span class='bilingual-tag'>{db_source_label}</span><br>
+        <small style='color: #94a3b8;'>Truy xuất từ {db_source_label} (Gold Layer)</small></div>
     """, unsafe_allow_html=True)
 st.markdown("<br>", unsafe_allow_html=True)
 
@@ -743,12 +788,12 @@ with tab6:
             
         with c2:
             st.markdown("#### Tác Động Biến Số (Feature Importance)")
-            if len(df_ml_clean) > 10:
-                X = df_ml_clean[feature_cols]
+            if len(df_ml_clean) > 10 and existing_features:
+                X = df_ml_clean[existing_features]
                 # Adjust label scaling logic based on formatting
                 y = ((df_ml_clean['roe_pct'].apply(lambda x: x*100 if -1<=x<=1 else x) > 12) & (df_ml_clean['debt_to_equity'] < 2.0)).astype(int)
                 clf = RandomForestClassifier(n_estimators=100, random_state=42).fit(X, y)
-                df_imp = pd.DataFrame({'Feature': feature_cols, 'Importance': clf.feature_importances_}).sort_values('Importance')
+                df_imp = pd.DataFrame({'Feature': existing_features, 'Importance': clf.feature_importances_}).sort_values('Importance')
                 fig_imp = px.bar(df_imp, x='Importance', y='Feature', orientation='h', color='Importance', color_continuous_scale='Blues')
                 st.plotly_chart(apply_custom_plotly_layout(fig_imp), use_container_width=True)
             else:
@@ -890,7 +935,11 @@ with tab_quant:
             sales = latest_fin_data.get('net_revenue', last_rec.get('net_revenue', 0))
             
             mcap_raw = latest_fin_data.get('market_cap', last_rec.get('market_cap', 0))
-            mcap = float(mcap_raw) / 1e9 if float(mcap_raw) > 1e6 else float(mcap_raw)
+            try:
+                mcap_num = float(mcap_raw) if pd.notna(mcap_raw) else 0.0
+            except (TypeError, ValueError):
+                mcap_num = 0.0
+            mcap = mcap_num / 1e9 if mcap_num > 1e6 else mcap_num
             
             x1 = working_capital / total_assets
             x2 = retained_earnings / total_assets
@@ -940,7 +989,7 @@ with tab_chat:
                 if HAS_GEMINI and gemini_key:
                     try:
                         genai.configure(api_key=gemini_key)
-                        model = genai.GenerativeModel('gemini-1.5-flash', system_instruction=system_prompt)
+                        model = genai.GenerativeModel('gemini-2.5-flash', system_instruction=system_prompt)
                         answer = model.generate_content(prompt).text
                     except Exception as e:
                         answer = f"⚠️ Không thể kết nối tới mô hình Gemini AI: {str(e)}"

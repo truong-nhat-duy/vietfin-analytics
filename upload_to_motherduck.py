@@ -1,8 +1,14 @@
+import os
 import duckdb
+from dotenv import load_dotenv
 
-# Đường dẫn DB cục bộ và Token MotherDuck
-LOCAL_DB_PATH = r"D:\vietfin\data\vietfin_gold.duckdb"
-MOTHERDUCK_TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6InRydW9uZ25oYXRkdXlAZ21haWwuY29tIiwibWRSZWdpb24iOiJhd3MtYXAtbm9ydGhlYXN0LTEiLCJzZXNzaW9uIjoidHJ1b25nbmhhdGR1eS5nbWFpbC5jb20iLCJwYXQiOiJET0ZaRjRMVWJfTWIyWG1ScEJGd3ZvQU05RVljMEZlZ0dKUE5FQWIwbGc0IiwidXNlcklkIjoiYzAxMDM4NzItMjljOS00MDMyLTljZGMtNGQ3NzVjOWFjZmM3IiwiaXNzIjoibWRfcGF0IiwicmVhZE9ubHkiOmZhbHNlLCJ0b2tlblR5cGUiOiJyZWFkX3dyaXRlIiwiaWF0IjoxNzg3NTY4OTQ3fQ.vqbt25sKhTTLBmeffS-AXC57Yfs5ooInwVQZ9nXjgug"
+load_dotenv()
+
+LOCAL_DB_PATH = os.getenv("VIETFIN_GOLD_DB_PATH", "data/vietfin.duckdb")
+MOTHERDUCK_TOKEN = os.getenv("MOTHERDUCK_TOKEN")
+
+if not MOTHERDUCK_TOKEN:
+    raise ValueError("Missing MOTHERDUCK_TOKEN in environment or .env file.")
 
 print("--- Đang kết nối tới MotherDuck Cloud ---")
 # Kết nối đồng thời DB local và DB MotherDuck
