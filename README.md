@@ -24,7 +24,7 @@
 
 **VietFin Analytics** collects the financial statements of companies listed in Vietnam, maps line items to a common schema under the Vietnamese Accounting Standards (VAS), and serves standardised tables and financial ratios through DuckDB (locally) and MotherDuck (cloud). Built upon the **Medallion Data Lakehouse Architecture**, it ingests unstructured and semi-structured financial reporting metrics and serves aggregated financial metrics for the author's economic research on Vietnamese listed firms.
 
-**Status:** in development; not production software. No data are stored in this repository.
+**Status:** in development; not production software. Local database files and generated exports are not tracked in Git (see `.gitignore`); the compact analytics bundle `web/data/vietfin_bundle.json` (~990 KB, under the 1.8 MB budget) is tracked for GitHub Pages.
 
 ### Main Features
 * **Coverage:** about 820,000 financial statement line items (balance sheets, income statements, cash flow statements) at the author's last full run; this figure is author-reported and cannot be checked from this repository. Test result: **28/28 Pytest tests passed** (`pytest tests/ -v`).
@@ -252,7 +252,31 @@ For local-only analysis without credentials, query the Parquet or DuckDB files i
   - Features: K-Means Clustering, SHAP Profitability Drivers, Isolation Forest Anomaly Detection, Price History Sharpe Ratio, Altman Z-Score, DCF Valuation, and Gemini AI Financial Advisor.
 
 - **Interactive Web Portal:** [https://truong-nhat-duy.github.io/vietfin-analytics/](https://truong-nhat-duy.github.io/vietfin-analytics/)
-  - Standalone bilingual (VI/EN) web portal with interactive Leaflet GIS maps for corporate headquarter clusters, ECharts sector distributions, and quant models. *(GitHub Pages deployment is pending verification.)*
+  - Standalone bilingual (VI/EN) 6-Layer Enterprise Discovery portal: sticky command bar with Ctrl+K palette, market pulse with market-forensics metrics, 65/35 multi-layer Leaflet GIS map (4 basemaps, overlays, color-by-metric, camera presets, fullscreen), paginated Multi-Factor Screener over all 1,505 verified tickers, 1-page PDF tearsheet (5-axis VietFin Snowflake, 6 Pass/Warn/Fail checks, DuPont + Operating Drag, peer radar), two-tier Quant & ML Studio (DCF with margin of safety, Altman Z''-score bank exclusion, real Sharpe/Sortino/drawdown, K-Means + Jacobi PCA 2D with All/Non-Financial toggle, Isolation Forest, TreeSHAP leakage-free ROE model), a DuckDB-Wasm SQL playground with local `.parquet`/`.csv`/`.json` mounting and a deterministic client-side SQL fallback, a zero-secret Gemini AI advisor (Proxy URL or sessionStorage-only BYOK), and Medallion lineage with 16 verified academic references (APA 7th / BibTeX).
+  - Data provenance for the portal is a verified export, not a lookup at runtime: `web/data/vietfin_bundle.json` contains 1,505 latest-annual ratio rows, 48 exchange × regime panel rows, 85 classified financial tickers (29 isolated by `ABS(net_interest_margin) > 0`), K-Means (Silhouette 0.2708 all / 0.2710 non-financial), 40 per-ticker TreeSHAP contributions (CV R² = 0.5267, CV MAE = 3.93), Isolation Forest top anomalies, and Sharpe/Sortino/drawdown curves for 1,489 price-covered tickers.
+
+### Verified Web Data Export
+
+`scripts/05_export_web_bundle.py` reads only `data/vietfin_gold.duckdb` (read-only) and rewrites `web/data/vietfin_bundle.json`, preserving all pre-existing top-level keys (`system`, `kpis`, `exchanges_summary`, `top_performers`, `sector_distribution`, `regional_clusters`) and appending an `analytics` object. Key verified behaviours:
+
+- Annual rows only (`ratio_type = 'RATIO_YEAR'`); quarterly TTM rows are excluded so a fiscal year is never double-counted.
+- Ratio fields exported as percent (`roe * 100`); `market_cap` in VND is exported as trillion VND and `number_of_shares_mkt_cap` as millions.
+- `altman_z` is `null` with an explicit evidence note: `fact_financials` holds no verified VND working-capital / retained-earnings balances for the bundle period (values near −3…22 are YoY % growth rates, and `ebit`/`working_capital` are empty), so Z'' is never estimated from them.
+- Financial regime is classified in Python with accent-stripped Unicode (`NFKD` → strip combining marks → `casefold()` → `đ→d`), never with DuckDB regex (`~` is full-string match and `lower()` is ASCII-only).
+
+### Cross-Dataset Econometrics & Causal ML (Phase 2)
+
+`scripts/06_build_cross_dataset_ml.py` builds a non-financial firm-year panel from `fact_ratio_summary` (WINSORIZED 1%–99%, lagged controls 2019–2021 to avoid bad controls), separates the 85 financial tickers (NIM ≠ 0 plus keyword matching), and supports two modes:
+
+```bash
+# Generate external CSV templates (crosswalk, VES, Harvard PCI, World Bank WDI) and clean panel
+python scripts/06_build_cross_dataset_ml.py --init-templates
+
+# Full PyFixest DiD / event study / triple-diff + EconML CausalForestDML + SHAP pipeline
+python scripts/06_build_cross_dataset_ml.py
+```
+
+It writes `data/processed/vietfin_nonfin_panel.parquet` and `web/data/vietfin_cross_ml.json`. With no external crosswalk present the script exits cleanly with `status: "awaiting_crosswalk"`, exports four empty CSV templates, and never invents sector labels or treated/control assignments.
 
 ---
 

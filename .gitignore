@@ -3,4 +3,8 @@ data/
 __pycache__/ 
 *.duckdb 
 .env 
-.streamlit/ 
+.streamlit/
+test_cafef.py
+vietfin.db
+*.log
+main 
