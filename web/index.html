@@ -1,206 +1,673 @@
 <!doctype html>
-<html lang="vi">
+<html lang="vi" data-theme="dark">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>VietFin Analytics — Vietnam Corporate Financial Intelligence</title>
-  <meta name="description" content="Enterprise Financial Intelligence & Analytical Engine for Vietnamese Publicly Listed Companies (HOSE, HNX, UPCOM) built on Medallion Data Lakehouse Architecture and DuckDB/MotherDuck OLAP.">
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>VietFin Analytics — Vietnam Enterprise Discovery Portal</title>
+  <meta name="description" content="Publication-grade Vietnam Enterprise Discovery Portal: 1,505+ listed firms, Medallion DuckDB/MotherDuck OLAP, GIS, Snowflake Tearsheet, K-Means/IsolationForest/TreeSHAP, DuckDB-Wasm SQL Playground & Zero-Secret AI." />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 </head>
 <body>
   <div id="prog"></div>
+
+  <!-- LAYER 0: STICKY COMMAND BAR -->
   <header class="top">
     <div class="wrap">
-      <nav>
-        <a href="#summary" class="cta-paper"><span class="vi-only">💠 VietFin Overview</span><span class="en-only">💠 VietFin Overview</span></a>
-        <a href="#medallion"><span class="vi-only">Kiến trúc Medallion</span><span class="en-only">Medallion Architecture</span></a>
-        <a href="#ratios"><span class="vi-only">Chỉ số Tài chính</span><span class="en-only">Financial Ratios</span></a>
-        <a href="#gis"><span class="vi-only">Bản đồ Cụm Doanh nghiệp</span><span class="en-only">Corporate GIS Cluster</span></a>
-        <a href="#quant"><span class="vi-only">ML & Định giá</span><span class="en-only">ML & Quant Valuation</span></a>
-        <a href="#agensi"><span class="vi-only">Agensi.io Skill</span><span class="en-only">Agensi.io Skill</span></a>
-        <a href="#policy"><span class="vi-only">Chuẩn mực VAS & Thể chế</span><span class="en-only">VAS Standards & Policy</span></a>
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>VietFin Analytics</span>
+      </div>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="#pulse"><span class="vi-only">Toàn cảnh</span><span class="en-only">Market Pulse</span></a>
+        <a href="#gis"><span class="vi-only">Bản đồ GIS</span><span class="en-only">Spatial Map</span></a>
+        <a href="#enterprise-hub"><span class="vi-only">Khám phá DN</span><span class="en-only">Enterprise Hub</span></a>
+        <a href="#ml-studio"><span class="vi-only">Phòng Lab ML</span><span class="en-only">Quant &amp; ML Lab</span></a>
+        <a href="#workbench"><span class="vi-only">SQL &amp; AI</span><span class="en-only">Open Workbench</span></a>
+        <a href="#methodology"><span class="vi-only">Phương pháp</span><span class="en-only">Lineage</span></a>
       </nav>
-      <div class="ctrl">
-        <button id="bvi" class="on" type="button">VI</button>
-        <button id="ben" type="button">EN</button>
-        <button id="bth" type="button" aria-label="theme">◐</button>
+      <div class="top-ctrl">
+        <button id="ctx-ticker-pill" class="ctx-pill" type="button" title="Jump to Tearsheet">
+          <span class="dot"></span>
+          <span id="ctx-ticker-text" class="mono">VNM • HOSE</span>
+        </button>
+        <button id="btn-cmdk" type="button">
+          <span class="vi-only">Tìm nhanh</span><span class="en-only">Search</span>
+          <span class="kbd">Ctrl+K</span>
+        </button>
+        <div class="seg" role="group" aria-label="Language">
+          <button id="bvi" class="on" type="button">VI</button>
+          <button id="ben" type="button">EN</button>
+        </div>
+        <button id="bth" type="button" aria-label="Toggle theme">◐</button>
       </div>
     </div>
   </header>
 
   <main class="wrap">
-    <section class="hero" id="summary">
-      <div class="badges">
-        <span class="badge">Medallion Data Lakehouse</span>
-        <span class="badge">DuckDB / MotherDuck OLAP</span>
-        <span class="badge">VAS Standardized</span>
-        <span class="badge">Agensi.io Agent Skill</span>
-        <span class="badge">HOSE · HNX · UPCOM</span>
+    <!-- LAYER 1: EDITORIAL HERO & MARKET PULSE -->
+    <section class="layer" id="pulse">
+      <div class="hero-grid">
+        <div class="card hero-left">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <span class="pill">HOSE · HNX · UPCoM</span>
+            <span class="pill">VAS Medallion Lakehouse</span>
+            <span class="pill">DuckDB / Wasm</span>
+          </div>
+          <h1>
+            <span class="vi-only">Cổng Khám phá Tài chính &amp; Học máy Doanh nghiệp Việt Nam</span>
+            <span class="en-only">Vietnam Enterprise Financial Intelligence &amp; Quantitative ML Portal</span>
+          </h1>
+          <p class="sec-sub">
+            <span class="vi-only">Toàn bộ số liệu định lượng, phân cụm K-Means, TreeSHAP và Sharpe được xuất trực tiếp từ <code>data/vietfin_gold.duckdb</code> — không bịa đặt dữ liệu, không nhúng khóa API.</span>
+            <span class="en-only">All quantitative ratios, K-Means, TreeSHAP, and Sharpe metrics are exported directly from <code>data/vietfin_gold.duckdb</code> — zero fabrication, zero embedded credentials.</span>
+          </p>
+          <div class="shortcuts">
+            <button class="chip-btn" type="button" data-shortcut="quality">✨ <span class="vi-only">ROE cao, nợ thấp</span><span class="en-only">High ROE, Low Leverage</span></button>
+            <button class="chip-btn" type="button" data-shortcut="gis-duopoly">🗺️ <span class="vi-only">Lưỡng cực HN vs. TP.HCM</span><span class="en-only">HN vs. HCMC Duopoly</span></button>
+            <button class="chip-btn" type="button" data-shortcut="ml-lab">🧠 <span class="vi-only">Phân tích Học máy &amp; Rủi ro</span><span class="en-only">ML &amp; Anomaly Studio</span></button>
+            <button class="chip-btn" type="button" data-shortcut="sql">⚡ <span class="vi-only">Viết SQL trên trình duyệt</span><span class="en-only">Browser DuckDB-Wasm SQL</span></button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span><span class="vi-only">Độ phủ &amp; Minh bạch Dữ liệu</span><span class="en-only">Data Trust &amp; Provenance</span></span>
+            <span id="meta-updated" class="pill mono">—</span>
+          </div>
+          <div class="trust-grid">
+            <div class="trust-tile">
+              <span class="trust-val mono" id="trust-universe">—</span>
+              <div class="trust-lbl"><span class="vi-only">DN có BCTC năm chuẩn hóa</span><span class="en-only">Verified Annual Ratio Firms</span></div>
+            </div>
+            <div class="trust-tile">
+              <span class="trust-val mono" id="trust-items">820,000+</span>
+              <div class="trust-lbl"><span class="vi-only">Dòng BCTC Silver/Gold</span><span class="en-only">Financial Line Items</span></div>
+            </div>
+            <div class="trust-tile">
+              <span class="trust-val mono" id="trust-prices">—</span>
+              <div class="trust-lbl"><span class="vi-only">Dòng giá lịch sử (2018–2026)</span><span class="en-only">Daily Price Rows (2018–2026)</span></div>
+            </div>
+            <div class="trust-tile">
+              <span class="trust-val mono" id="trust-fin-split">—</span>
+              <div class="trust-lbl"><span class="vi-only">Tài chính / Phi tài chính</span><span class="en-only">Financials / Non-Financials</span></div>
+            </div>
+          </div>
+        </div>
       </div>
-      <h1 class="vi-only">VietFin Analytics: Hệ thống Trí tuệ Tài chính Doanh nghiệp Niêm yết Việt Nam (2015–2024)</h1>
-      <h1 class="en-only">VietFin Analytics: Enterprise Corporate Financial Intelligence Platform for Vietnamese Equity Markets</h1>
-      <p class="sub">Trương Nhật Duy · VietFin Project · <a href="https://github.com/truong-nhat-duy/vietfin-analytics" target="_blank" rel="noopener">GitHub Repository</a></p>
-      <div class="hero-actions">
-        <a href="https://vietfin-analytics.streamlit.app" target="_blank" rel="noopener" class="btn-primary">🚀 <span class="vi-only">Mở App Streamlit Live</span><span class="en-only">Launch Streamlit App</span></a>
-        <a href="#agensi" class="btn-secondary">🤖 <span class="vi-only">Gói Agensi.io Agent Skill</span><span class="en-only">Agensi.io Agent Skill</span></a>
-        <a href="#quant" class="btn-secondary">🧮 <span class="vi-only">Khám phá Mô hình Định giá</span><span class="en-only">Explore Quant Models</span></a>
-        <a href="https://github.com/truong-nhat-duy/vietfin-analytics" target="_blank" rel="noopener" class="btn-secondary">💻 <span class="vi-only">Mã nguồn GitHub</span><span class="en-only">GitHub Source Code</span></a>
+
+      <div class="kpi-strip">
+        <div class="kpi-tile"><span class="kpi-val mono" id="kpi-firms">1,525</span><span class="kpi-lbl"><span class="vi-only">Doanh nghiệp Master</span><span class="en-only">Master Listed Firms</span></span></div>
+        <div class="kpi-tile"><span class="kpi-val mono" id="kpi-annual">—</span><span class="kpi-lbl"><span class="vi-only">DN đủ chỉ số năm mới nhất</span><span class="en-only">Latest Annual Cross-Section</span></span></div>
+        <div class="kpi-tile"><span class="kpi-val mono" id="kpi-sharpe-n">—</span><span class="kpi-lbl"><span class="vi-only">Mã tính Sharpe thực (≥252 ngày)</span><span class="en-only">Verified Sharpe Tickers</span></span></div>
+        <div class="kpi-tile"><span class="kpi-val mono" id="kpi-cv-r2">—</span><span class="kpi-lbl"><span class="vi-only">TreeSHAP ROE CV R² (5-fold)</span><span class="en-only">TreeSHAP ROE 5-Fold CV R²</span></span></div>
+        <div class="kpi-tile"><span class="kpi-val mono">DuckDB + Wasm</span><span class="kpi-lbl"><span class="vi-only">Động cơ OLAP Không Máy Chủ</span><span class="en-only">Serverless OLAP Engine</span></span></div>
+      </div>
+
+      <div class="pulse-3col">
+        <div class="card">
+          <div class="card-title"><span class="vi-only">Quy mô &amp; Vốn hóa theo Sàn</span><span class="en-only">Exchange Scale &amp; Market Cap</span></div>
+          <div id="chart-exchanges" style="height:290px;"></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="vi-only">Cơ cấu Ngành Toàn thị trường</span><span class="en-only">Market-Wide Sector Distribution</span></div>
+          <div id="chart-sectors" style="height:290px;"></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="vi-only">Pháp y Cấu trúc Thị trường</span><span class="en-only">Market Structure Forensics</span></div>
+          <div class="forensic-stack">
+            <div class="forensic-mini">
+              <div class="big mono" id="for-hose-share">—</div>
+              <div class="lbl"><span class="vi-only">Tập trung Vốn hóa trên HOSE</span><span class="en-only">HOSE Market-Cap Concentration</span></div>
+              <div class="note" id="for-hose-note">—</div>
+            </div>
+            <div class="forensic-mini">
+              <div class="big mono" id="for-hhi">—</div>
+              <div class="lbl"><span class="vi-only">Chỉ số Tập trung Ngành (HHI)</span><span class="en-only">Sector Concentration (HHI)</span></div>
+              <div class="note"><span class="vi-only">Tính từ <code>sector_distribution</code> (thang 0–10,000)</span><span class="en-only">Computed from <code>sector_distribution</code> (0–10,000 scale)</span></div>
+            </div>
+            <div class="forensic-mini">
+              <div class="big mono" id="for-spatial">—</div>
+              <div class="lbl"><span class="vi-only">Lưỡng cực Không gian HN – TP.HCM</span><span class="en-only">Hanoi – HCMC Spatial Duopoly</span></div>
+              <div class="note"><span class="vi-only">Tỷ trọng doanh nghiệp niêm yết tại 2 cực</span><span class="en-only">Share of listed firms in the 2 primary KEZs</span></div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <div class="banner">
-      <strong class="vi-only">Hệ thống Dữ liệu Tài chính Doanh nghiệp Niêm yết Chuẩn hóa.</strong>
-      <strong class="en-only">Standardized Financial Data Engine for Vietnamese Listed Firms.</strong>
-      <span class="vi-only">Tự động thu thập, chuẩn hóa theo Chuẩn mực Kế toán Việt Nam (VAS) và truy vấn tốc độ cao qua MotherDuck/DuckDB OLAP.</span>
-      <span class="en-only">Automated ETL/ELT pipeline implementing Medallion Architecture (VAS aligned) powered by MotherDuck/DuckDB OLAP.</span>
-    </div>
+    <!-- LAYER 2: MULTI-LAYER GIS -->
+    <section class="layer" id="gis">
+      <div class="sec-head">
+        <div>
+          <h2><span class="vi-only">2. Bản đồ Không gian GIS &amp; Thanh tra Cụm Vùng</span><span class="en-only">2. Multi-Layer GIS Spatial Explorer</span></h2>
+          <p class="sec-sub"><span class="vi-only">4 lớp bản đồ nền, jitter tọa độ trụ sở trùng nhau, tô màu theo chỉ số tài chính và đồng bộ trực tiếp xuống Hồ sơ Doanh nghiệp.</span><span class="en-only">4 switchable basemaps, overlapping-HQ jitter, metric coloring, and synchronized 1-page tearsheet navigation.</span></p>
+        </div>
+      </div>
 
-    <div class="kpi-strip">
-      <div class="kpi-tile"><span class="kpi-val" id="kpi-items">820,000+</span><span class="kpi-lbl"><span class="vi-only">Dòng BCTC Chi tiết Chuẩn hóa</span><span class="en-only">Standardized Financial Line Items</span></span></div>
-      <div class="kpi-tile"><span class="kpi-val" id="kpi-firms">1,525</span><span class="kpi-lbl"><span class="vi-only">Doanh nghiệp Niêm yết Toàn thị trường</span><span class="en-only">Total Publicly Listed Companies</span></span></div>
-      <div class="kpi-tile"><span class="kpi-val">HOSE · HNX · UPCOM</span><span class="kpi-lbl"><span class="vi-only">Độ phủ Sàn Giao dịch</span><span class="en-only">Exchanges Covered</span></span></div>
-      <div class="kpi-tile"><span class="kpi-val">10 Năm (2015–2024)</span><span class="kpi-lbl"><span class="vi-only">Chiều sâu Chuỗi Thời gian BCTC</span><span class="en-only">Financial Statement Time-Series Depth</span></span></div>
-    </div>
+      <div class="gis-split">
+        <div class="map-shell" id="map-shell">
+          <div id="map-vietfin"></div>
+          <div class="map-hud-tl">
+            <select id="gis-basemap" aria-label="Basemap">
+              <option value="dark">Dark (Carto)</option>
+              <option value="voyager">Street (Voyager)</option>
+              <option value="sat">Satellite (Esri)</option>
+              <option value="topo">Topo (OSM)</option>
+            </select>
+            <select id="gis-metric" aria-label="Color by metric">
+              <option value="roe_pct">Color: ROE (%)</option>
+              <option value="roa_pct">Color: ROA (%)</option>
+              <option value="debt_to_equity">Color: D/E</option>
+              <option value="net_margin_pct">Color: Net Margin (%)</option>
+              <option value="sector">Color: Sector</option>
+            </select>
+            <select id="gis-sector-filter" aria-label="Sector filter">
+              <option value="">All Sectors</option>
+            </select>
+          </div>
+          <div class="map-hud-tr">
+            <button type="button" data-cam="all">VN</button>
+            <button type="button" data-cam="hn">HN</button>
+            <button type="button" data-cam="dn">ĐN</button>
+            <button type="button" data-cam="hcm">HCM</button>
+            <button type="button" id="gis-layers-btn">Layers ▾</button>
+            <button type="button" id="gis-fs-btn" title="Fullscreen">⛶</button>
+          </div>
+          <div id="gis-layers-pop" class="card hidden" style="position:absolute;top:52px;right:10px;z-index:460;padding:10px 12px;min-width:210px;">
+            <label style="display:block;font-size:12px;margin-bottom:5px;"><input type="checkbox" id="lay-clusters" checked> KEZ Clusters (n=5)</label>
+            <label style="display:block;font-size:12px;margin-bottom:5px;"><input type="checkbox" id="lay-firms" checked> Flagship HQs (n=8)</label>
+            <label style="display:block;font-size:12px;margin-bottom:5px;"><input type="checkbox" id="lay-halos" checked> Economic Halos</label>
+            <label style="display:block;font-size:12px;"><input type="checkbox" id="lay-labels" checked> Smart Labels</label>
+          </div>
+          <div class="map-legend" id="gis-legend">
+            <strong style="font-size:11.5px;" id="gis-legend-title">ROE (%)</strong>
+            <div style="display:flex;gap:8px;font-size:11px;color:var(--mut);">
+              <span><span style="color:#10B981;">●</span> High</span>
+              <span><span style="color:#0EA5E9;">●</span> Mid</span>
+              <span><span style="color:#F59E0B;">●</span> Watch</span>
+            </div>
+          </div>
+        </div>
 
-    <!-- 1. KIẾN TRÚC MEDALLION LAKEHOUSE -->
-    <section id="medallion">
-      <h2><span class="vi-only">1. Kiến trúc Dữ liệu Medallion Lakehouse & OLAP Engine</span><span class="en-only">1. Medallion Lakehouse Architecture & OLAP Engine</span></h2>
+        <div class="card inspector">
+          <div class="seg" style="width:fit-content;">
+            <button id="insp-tab-reg" class="on" type="button"><span class="vi-only">Cụm vùng (5)</span><span class="en-only">Regions (5)</span></button>
+            <button id="insp-tab-hq" type="button"><span class="vi-only">Hồ sơ nhanh HQ</span><span class="en-only">HQ Inspector</span></button>
+          </div>
+          <div class="inspector-body" id="inspector-body"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LAYER 3: ENTERPRISE DISCOVERY HUB -->
+    <section class="layer" id="enterprise-hub">
+      <div class="sec-head">
+        <div>
+          <h2><span class="vi-only">3. Trung tâm Sàng lọc Đa điều kiện &amp; Hồ sơ 1 Trang</span><span class="en-only">3. Multi-Factor Screener &amp; 1-Page Tearsheet</span></h2>
+          <p class="sec-sub"><span class="vi-only">Sàng lọc toàn bộ <span class="mono" id="scr-total-lbl">—</span> doanh nghiệp thực từ DuckDB; bấm bất kỳ dòng nào để mở Snowflake 5 trục, DuPont và in PDF A4.</span><span class="en-only">Screen all <span class="mono" id="scr-total-lbl-en">—</span> verified DuckDB companies; click any row to inspect 5-axis Snowflake, DuPont, and A4 PDF Tearsheet.</span></p>
+        </div>
+      </div>
+
+      <!-- Part A: Screener -->
+      <div class="card" id="screener-card" style="margin-bottom:16px;">
+        <div class="toolbar">
+          <button class="chip-btn active" type="button" data-preset="all">All</button>
+          <button class="chip-btn" type="button" data-preset="quality">Quality Non-Fin (ROE&gt;15%, D/E&lt;1)</button>
+          <button class="chip-btn" type="button" data-preset="margin">High Gross Margin (&gt;30%)</button>
+          <button class="chip-btn" type="button" data-preset="financials">Financials Regime</button>
+          <button class="chip-btn" type="button" data-preset="leverage">High Leverage (D/E&gt;2)</button>
+        </div>
+        <div class="toolbar">
+          <input id="scr-q" type="search" placeholder="Ticker / company name..." style="flex:1 1 200px;" />
+          <select id="scr-exch"><option value="">All Exchanges</option><option value="HOSE">HOSE</option><option value="HNX">HNX</option><option value="UPCOM">UPCOM</option></select>
+          <select id="scr-regime"><option value="">All Regimes</option><option value="Non-Financials">Non-Financials</option><option value="Financials">Financials</option></select>
+          <label style="font-size:12px;color:var(--mut);">Min ROE% <input id="scr-min-roe" type="number" step="1" placeholder="-100" style="width:72px;" /></label>
+          <label style="font-size:12px;color:var(--mut);">Max D/E <input id="scr-max-de" type="number" step="0.5" placeholder="99" style="width:70px;" /></label>
+          <button id="scr-csv" type="button">⬇ Export CSV</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="vf-table" id="screener-table">
+            <thead>
+              <tr>
+                <th data-sort="ticker">Ticker</th>
+                <th data-sort="company_name">Company</th>
+                <th data-sort="exchange">Exch</th>
+                <th data-sort="regime">Regime</th>
+                <th data-sort="roe_pct" class="num">ROE %</th>
+                <th data-sort="roa_pct" class="num">ROA %</th>
+                <th data-sort="debt_to_equity" class="num">D/E</th>
+                <th data-sort="gross_margin_pct" class="num">Gross %</th>
+                <th data-sort="net_margin_pct" class="num">Net %</th>
+                <th data-sort="pe" class="num">P/E</th>
+                <th data-sort="market_cap_trillion_vnd" class="num">Cap (Tn)</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="pager">
+          <span id="scr-count-info" class="mono">—</span>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button id="scr-prev" type="button">◀</button>
+            <span id="scr-page-info" class="mono">1 / 1</span>
+            <button id="scr-next" type="button">▶</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Part B: 1-Page Tearsheet & Peer Comparator -->
+      <div class="card" id="tearsheet-card">
+        <div class="tearsheet-head">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <h3 id="ts-title" style="margin:0;font-size:19px;">VNM — CTCP Sữa Việt Nam</h3>
+              <span id="ts-exch" class="pill">HOSE</span>
+              <span id="ts-regime" class="pill">Non-Financials</span>
+              <span id="ts-health-badge" class="pill pass">Excellent</span>
+            </div>
+            <div id="ts-sub" class="sec-sub" style="margin-top:4px;">—</div>
+          </div>
+          <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="ts-ask-ai" type="button">🤖 <span class="vi-only">Hỏi Gemini AI</span><span class="en-only">Ask Gemini AI</span></button>
+            <button id="ts-print" class="btn-primary" type="button">🖨️ <span class="vi-only">Xuất PDF 1 trang</span><span class="en-only">Print 1-Page PDF</span></button>
+          </div>
+        </div>
+
+        <div class="tearsheet-3col">
+          <div>
+            <div class="card-title">
+              <span><span class="vi-only">VietFin Snowflake (5 Trục)</span><span class="en-only">VietFin 5-Axis Snowflake</span></span>
+              <span id="ts-score-lbl" class="mono pill">— / 30</span>
+            </div>
+            <div id="chart-snowflake" style="height:260px;"></div>
+          </div>
+          <div>
+            <div class="card-title"><span><span class="vi-only">Kiểm định FA 6 Tiêu chí</span><span class="en-only">6 Forensic Pass/Warn/Fail Checks</span></span></div>
+            <div id="ts-checks"></div>
+          </div>
+          <div>
+            <div class="card-title"><span><span class="vi-only">Phân rã DuPont &amp; So sánh Peer</span><span class="en-only">DuPont &amp; Peer Radar Comparator</span></span></div>
+            <div id="ts-dupont" style="font-size:12.5px;margin-bottom:8px;"></div>
+            <div class="no-print" style="display:flex;gap:6px;margin-bottom:6px;">
+              <input id="peer-input" type="text" placeholder="Peer ticker (e.g. FPT, HPG)" style="flex:1;min-width:110px;" />
+              <button id="peer-add" type="button">+ Peer</button>
+              <button id="peer-clear" type="button">Reset</button>
+            </div>
+            <div id="chart-peer" style="height:210px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LAYER 4: TWO-TIER QUANT & ML STUDIO -->
+    <section class="layer" id="ml-studio">
+      <div class="sec-head">
+        <div>
+          <h2><span class="vi-only">4. Phòng Lab Định lượng &amp; Học máy</span><span class="en-only">4. Quantitative &amp; Machine Learning Studio</span></h2>
+          <p class="sec-sub"><span class="vi-only">Mỗi lúc chỉ hiển thị 1 bàn phân tích gọn nhẹ với dữ liệu thực từ DuckDB.</span><span class="en-only">Focused workspace switcher presenting one verified analytical bench at a time.</span></p>
+        </div>
+      </div>
+
+      <div class="tier1-tabs">
+        <button class="chip-btn active" id="ws-a-btn" type="button">A. <span class="vi-only">Định lượng &amp; Học máy Doanh nghiệp (6 Mô-đun)</span><span class="en-only">Enterprise Quant &amp; ML (6 Modules)</span></button>
+        <button class="chip-btn" id="ws-b-btn" type="button">B. <span class="vi-only">Chuỗi Ngành &amp; Khám phá Liên dữ liệu</span><span class="en-only">Sector Panel &amp; Cross-Dataset Lab</span></button>
+      </div>
+
+      <!-- Workspace A -->
+      <div id="ws-a-panel">
+        <div class="tier2-tabs" id="ws-a-tabs">
+          <button class="on" type="button" data-mod="dcf">1. DCF Valuation</button>
+          <button type="button" data-mod="altman">2. Altman Z''-Score</button>
+          <button type="button" data-mod="sharpe">3. Historical Sharpe</button>
+          <button type="button" data-mod="kmeans">4. K-Means &amp; PCA 2D</button>
+          <button type="button" data-mod="iforest">5. Isolation Forest</button>
+          <button type="button" data-mod="shap">6. TreeSHAP ROE</button>
+        </div>
+
+        <!-- Mod 1: DCF -->
+        <div class="card mod-pane" id="mod-dcf">
+          <div class="ribbon">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <label>FCF₀ (Bn VND) <input id="dcf-fcf" type="number" value="6500" style="width:92px;" /></label>
+              <label>5Y g (%) <input id="dcf-g5" type="number" step="0.5" value="8" style="width:68px;" /></label>
+              <label>WACC (%) <input id="dcf-wacc" type="number" step="0.5" value="11" style="width:68px;" /></label>
+              <label>Term g (%) <input id="dcf-gt" type="number" step="0.2" value="3" style="width:68px;" /></label>
+              <label>Shares (M) <input id="dcf-shares" type="number" value="2089" style="width:86px;" /></label>
+              <button id="dcf-calc" class="btn-primary" type="button">Calculate</button>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <span class="pill mono" id="dcf-ev-pill">EV: —</span>
+              <span class="pill mono" id="dcf-mos-pill">MoS vs Cap: —</span>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div id="chart-dcf-bar" style="height:310px;"></div>
+            <div id="chart-dcf-heat" style="height:310px;"></div>
+          </div>
+          <div class="takeaway" id="dcf-takeaway">Tự động nạp số cổ phần &amp; vốn hóa thực từ mã đang chọn; thay đổi WACC và tăng trưởng dài hạn để kiểm tra biên an toàn (Margin of Safety).</div>
+        </div>
+
+        <!-- Mod 2: Altman -->
+        <div class="card mod-pane hidden" id="mod-altman">
+          <div id="altman-caveat" class="notice" style="margin-bottom:12px;"></div>
+          <div class="ribbon">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <label>X₁ (WC/TA) <input id="alt-x1" type="number" step="0.02" value="0.22" style="width:74px;" /></label>
+              <label>X₂ (RE/TA) <input id="alt-x2" type="number" step="0.02" value="0.34" style="width:74px;" /></label>
+              <label>X₃ (EBIT/TA) <input id="alt-x3" type="number" step="0.02" value="0.18" style="width:74px;" /></label>
+              <label>X₄ (Eq/Liab) <input id="alt-x4" type="number" step="0.05" value="1.45" style="width:74px;" /></label>
+              <button id="alt-calc" class="btn-primary" type="button">Compute Z''</button>
+            </div>
+            <span class="pill mono" id="alt-zone-pill">Z'' = —</span>
+          </div>
+          <div class="grid-2">
+            <div id="chart-altman-gauge" style="height:290px;"></div>
+            <div id="chart-altman-bars" style="height:290px;"></div>
+          </div>
+          <div class="takeaway">Công thức Altman Z'' thị trường mới nổi: <code>Z'' = 3.25 + 6.56·X₁ + 3.26·X₂ + 6.72·X₃ + 1.05·X₄</code>. Luôn loại trừ Ngân hàng / Tổ chức tài chính vì đòn bẩy tiền gửi là mô hình kinh doanh cốt lõi.</div>
+        </div>
+
+        <!-- Mod 3: Sharpe -->
+        <div class="card mod-pane hidden" id="mod-sharpe">
+          <div class="ribbon">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <select id="sharpe-ticker-sel"></select>
+              <span class="pill mono" id="sharpe-meta-pill">Rf = 3.0% p.a.</span>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <span class="pill mono" id="sharpe-val-pill">Sharpe: —</span>
+              <span class="pill mono" id="sortino-val-pill">Sortino: —</span>
+              <span class="pill mono" id="mdd-val-pill">MaxDD: —</span>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div id="chart-sharpe-curve" style="height:310px;"></div>
+            <div id="chart-sharpe-scatter" style="height:310px;"></div>
+          </div>
+          <div style="margin-top:12px;">
+            <details>
+              <summary style="cursor:pointer;font-size:12.5px;color:var(--acc);">+ Tính Sharpe từ chuỗi giá đóng cửa CSV/Paste của bạn</summary>
+              <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+                <textarea id="sharpe-custom-csv" rows="3" style="flex:1;min-width:260px;" placeholder="Dán chuỗi giá đóng cửa mỗi dòng hoặc ngăn bằng dấu phẩy (vd: 72.5, 73.1, 71.8...)"></textarea>
+                <button id="sharpe-custom-btn" type="button">Run Custom Sharpe</button>
+              </div>
+              <div id="sharpe-custom-out" class="mono" style="font-size:12px;margin-top:6px;"></div>
+            </details>
+          </div>
+        </div>
+
+        <!-- Mod 4: K-Means & PCA -->
+        <div class="card mod-pane hidden" id="mod-kmeans">
+          <div class="ribbon">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <div class="seg">
+                <button id="km-reg-all" class="on" type="button">All Firms</button>
+                <button id="km-reg-nonfin" type="button">Non-Financials Only</button>
+              </div>
+              <div class="seg">
+                <button id="km-k3" class="on" type="button">K = 3</button>
+                <button id="km-k4" type="button">K = 4</button>
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <span class="pill mono" id="km-n-pill">n = —</span>
+              <span class="pill mono" id="km-sil-pill">Silhouette = —</span>
+              <span class="pill mono" id="km-var-pill">PCA Var = —</span>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div id="chart-kmeans-pca" style="height:330px;"></div>
+            <div id="chart-kmeans-prof" style="height:330px;"></div>
+          </div>
+          <div class="takeaway" id="km-takeaway">—</div>
+        </div>
+
+        <!-- Mod 5: Isolation Forest -->
+        <div class="card mod-pane hidden" id="mod-iforest">
+          <div class="ribbon">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <span class="pill mono" id="iso-n-pill">n = —</span>
+              <span class="pill mono" id="iso-est-pill">200 trees · 5% contamination</span>
+              <span class="pill mono" id="iso-score-pill">Mean Score = —</span>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div id="chart-iso-z" style="height:310px;"></div>
+            <div class="table-wrap" style="max-height:310px;">
+              <table class="vf-table" id="iso-table">
+                <thead><tr><th>#</th><th>Ticker</th><th>Company</th><th>Regime</th><th class="num">ROE%</th><th class="num">D/E</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="takeaway" id="iso-takeaway">—</div>
+        </div>
+
+        <!-- Mod 6: TreeSHAP -->
+        <div class="card mod-pane hidden" id="mod-shap">
+          <div class="ribbon">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <select id="shap-ticker-sel"></select>
+              <span class="pill mono" id="shap-exp-pill">—</span>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <span class="pill mono" id="shap-r2-pill">5-Fold CV R² = —</span>
+              <span class="pill mono" id="shap-mae-pill">CV MAE = —</span>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div id="chart-shap-global" style="height:310px;"></div>
+            <div id="chart-shap-local" style="height:310px;"></div>
+          </div>
+          <div class="takeaway" id="shap-takeaway">—</div>
+        </div>
+      </div>
+
+      <!-- Workspace B -->
+      <div id="ws-b-panel" class="hidden">
+        <div class="card">
+          <div class="ribbon">
+            <div>
+              <strong><span class="vi-only">Chuỗi Thời gian Sàn × Chế độ Tài chính (2018–2025)</span><span class="en-only">Annual Exchange × Financial Regime Panel (2018–2025)</span></strong>
+              <div class="sec-sub" id="panel-note-lbl">—</div>
+            </div>
+            <select id="panel-metric-sel">
+              <option value="roe_pct">Median ROE (%)</option>
+              <option value="roa_pct">Median ROA (%)</option>
+              <option value="gross_margin_pct">Median Gross Margin (%)</option>
+              <option value="net_margin_pct">Median Net Margin (%)</option>
+              <option value="debt_to_equity">Median Debt / Equity</option>
+            </select>
+          </div>
+          <div id="chart-panel-trends" style="height:340px;"></div>
+          <div id="cross-ml-status" class="notice" style="margin-top:12px;">
+            <span class="vi-only">Khám phá liên dữ liệu ngoài (GSO VES, Harvard Atlas, World Bank WDI) sẽ tự kích hoạt khi có tệp <code>web/data/vietfin_cross_ml.json</code>.</span>
+            <span class="en-only">External cross-dataset ML modules (GSO VES, Harvard Atlas, World Bank WDI) activate automatically when <code>web/data/vietfin_cross_ml.json</code> is present.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LAYER 5: OPEN DATA WORKBENCH (SQL & ZERO-SECRET AI) -->
+    <section class="layer" id="workbench">
+      <div class="sec-head">
+        <div>
+          <h2><span class="vi-only">5. Bàn làm việc Mở: DuckDB-Wasm SQL &amp; Gemini AI Bảo mật</span><span class="en-only">5. Open Workbench: DuckDB-Wasm SQL &amp; Zero-Secret Gemini AI</span></h2>
+          <p class="sec-sub"><span class="vi-only">Truy vấn trực tiếp dữ liệu đã xác minh trên trình duyệt hoặc hỏi AI trên ngữ cảnh JSON thực của mã đang chọn.</span><span class="en-only">Query verified tables in-browser or ask Gemini AI strictly grounded in the selected company's verified JSON.</span></p>
+        </div>
+        <div class="seg">
+          <button id="wb-tab-sql" class="on" type="button">DuckDB-Wasm SQL</button>
+          <button id="wb-tab-ai" type="button">Gemini AI Advisor</button>
+        </div>
+      </div>
+
+      <!-- Tab 1: SQL -->
+      <div id="wb-sql-panel" class="card">
+        <div class="sql-grid">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <strong style="font-size:13px;">Tables &amp; Templates</strong>
+              <span id="duck-engine-badge" class="pill mono">Client SQL</span>
+            </div>
+            <div id="sql-schema-list" style="font-size:12px;color:var(--mut);margin-bottom:10px;"></div>
+            <strong style="font-size:12.5px;">SQL Templates</strong>
+            <div id="sql-templates" style="display:flex;flex-direction:column;gap:5px;margin-top:6px;"></div>
+            <div id="sql-dropzone" class="dropzone">
+              Drop local <code>.parquet</code> / <code>.csv</code> / <code>.json</code><br/>
+              <input id="sql-file-input" type="file" accept=".parquet,.csv,.json" class="hidden" />
+            </div>
+          </div>
+          <div>
+            <textarea id="sql-editor" rows="5" class="mono" style="width:100%;font-size:12.5px;">SELECT ticker, exchange, regime, roe_pct, roa_pct, debt_to_equity, market_cap_trillion_vnd FROM universe_ratios WHERE regime = 'Non-Financials' AND roe_pct > 20 ORDER BY roe_pct DESC LIMIT 20;</textarea>
+            <div class="toolbar" style="margin-top:8px;">
+              <button id="sql-run" class="btn-primary" type="button">▶ Run SQL (Ctrl+Enter)</button>
+              <button id="sql-exp-csv" type="button">⬇ CSV</button>
+              <button id="sql-exp-json" type="button">⬇ JSON</button>
+              <div class="seg" style="margin-left:auto;">
+                <button id="sql-view-tbl" class="on" type="button">Table</button>
+                <button id="sql-view-chart" type="button">Chart</button>
+              </div>
+              <span id="sql-status" class="mono" style="font-size:12px;color:var(--mut);">Ready</span>
+            </div>
+            <div id="sql-out-tbl" class="table-wrap" style="max-height:320px;"></div>
+            <div id="sql-out-chart" class="hidden" style="height:320px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Gemini AI -->
+      <div id="wb-ai-panel" class="card hidden">
+        <div class="ai-grid">
+          <div>
+            <div class="card-title"><span>Zero-Secret AI Config</span><span class="pill pass">sessionStorage only</span></div>
+            <label style="display:block;font-size:12px;color:var(--mut);margin-bottom:6px;">
+              Backend Proxy URL (optional):
+              <input id="ai-proxy" type="url" placeholder="https://your-worker.workers.dev/gemini" style="width:100%;margin-top:3px;" />
+            </label>
+            <label style="display:block;font-size:12px;color:var(--mut);margin-bottom:6px;">
+              Or Session BYOK Gemini API Key:
+              <input id="ai-key" type="password" placeholder="AIza... (never saved to disk/repo)" style="width:100%;margin-top:3px;" />
+            </label>
+            <div style="display:flex;gap:6px;margin-bottom:10px;">
+              <button id="ai-save-cfg" type="button">Save Session</button>
+              <button id="ai-clear-cfg" type="button">Clear Key</button>
+            </div>
+            <strong style="font-size:12px;">Grounded Context JSON (<span id="ai-ctx-ticker" class="mono">VNM</span>)</strong>
+            <pre id="ai-ctx-preview" class="mono" style="font-size:11px;background:var(--surf);padding:8px;border-radius:8px;max-height:200px;overflow:auto;margin-top:4px;"></pre>
+          </div>
+          <div>
+            <div class="shortcuts" style="margin-top:0;margin-bottom:10px;">
+              <button class="chip-btn" type="button" data-aip="Đánh giá chất lượng sinh lời, đòn bẩy và biên lợi nhuận của mã này so với nhóm cùng chế độ.">📊 <span class="vi-only">Phân tích Chất lượng</span><span class="en-only">Profitability Audit</span></button>
+              <button class="chip-btn" type="button" data-aip="Giải thích rủi ro đòn bẩy, rủi ro đuôi (Max Drawdown) và điểm bất thường nếu có.">⚠️ <span class="vi-only">Đánh giá Rủi ro</span><span class="en-only">Risk Assessment</span></button>
+              <button class="chip-btn" type="button" data-aip="Tóm tắt 3 điểm mạnh và 2 điểm cần thận trọng cho báo cáo đầu tư.">📝 <span class="vi-only">Tóm tắt Đầu tư</span><span class="en-only">Investment Memo</span></button>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <input id="ai-prompt" type="text" placeholder="Ask about the active company's verified metrics..." style="flex:1;" />
+              <button id="ai-send" class="btn-primary" type="button">Send</button>
+            </div>
+            <div id="ai-answer" style="margin-top:12px;padding:12px;border-radius:10px;background:var(--surf);border:1px solid var(--bd);min-height:180px;white-space:pre-wrap;font-size:13px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LAYER 6: METHODOLOGY, LINEAGE & CITATIONS -->
+    <section class="layer" id="methodology">
+      <div class="sec-head">
+        <div>
+          <h2><span class="vi-only">6. Phương pháp luận, Lineage Medallion &amp; Trích dẫn</span><span class="en-only">6. Methodology, Medallion Lineage &amp; Academic Citations</span></h2>
+        </div>
+      </div>
+      <div class="stepper" id="med-stepper">
+        <div class="step-card active" data-step="bronze">
+          <strong>1. Bronze Layer (Raw Immutable)</strong>
+          <div class="sec-sub">Parquet/JSON thô, giữ nguyên <code>source_name</code>, <code>retrieved_at</code>, <code>document_id</code>.</div>
+        </div>
+        <div class="step-card" data-step="silver">
+          <strong>2. Silver Layer (VAS Standardized)</strong>
+          <div class="sec-sub">Chuẩn hóa Thông tư 200/VAS, khử trùng lặp kỳ báo cáo, tách <code>RATIO_YEAR</code> vs <code>RATIO_TTM</code>.</div>
+        </div>
+        <div class="step-card" data-step="gold">
+          <strong>3. Gold Layer &amp; Export Pipeline</strong>
+          <div class="sec-sub"><code>scripts/05_export_web_bundle.py</code> tính K-Means, IsolationForest, TreeSHAP &amp; Sharpe thực.</div>
+        </div>
+      </div>
+      <div class="card" id="med-detail" style="margin-bottom:14px;font-size:13px;"></div>
+
       <div class="grid-2">
         <div class="card">
-          <h3><span class="vi-only">Quy trình Xử lý Dữ liệu 3 Tầng (Bronze → Silver → Gold)</span><span class="en-only">3-Tier Data Pipeline (Bronze → Silver → Gold)</span></h3>
-          <ul class="vi-only">
-            <li><strong>Bronze Layer (Raw Staging):</strong> Lưu trữ immutable định dạng Parquet/JSON thô thu thập từ các API thị trường, bảo toàn tính nguyên bản và kiểm tra truy xuất nguồn gốc (`retrieved_at`, `source_name`).</li>
-            <li><strong>Silver Layer (Normalized Model):</strong> Khử trùng lặp, chuẩn hóa kiểu dữ liệu, ánh xạ các khoản mục Bảng cân đối, KQKD, LCTT về hệ quy chiếu Chuẩn mực Kế toán Việt Nam (`silver_financials`).</li>
-            <li><strong>Gold Layer (Feature Store & OLAP):</strong> Tự động tính toán các chuỗi chỉ số tài chính, tỷ lệ sinh lời, đòn bẩy và định giá (`gold_financial_ratios`), tối ưu cho MotherDuck Cloud DW & Streamlit.</li>
+          <div class="card-title"><span class="vi-only">Ranh giới Minh bạch &amp; Giới hạn Dữ liệu</span><span class="en-only">Data Transparency &amp; Caveats</span></div>
+          <ul style="margin:0;padding-left:18px;font-size:13px;color:var(--mut);">
+            <li><code>company_master.sector</code> và <code>.industry</code> đang là <code>NULL</code> trong snapshot DuckDB hiện tại — cổng web không tự bịa tên ngành, mà phân tầng minh bạch theo <strong>Financials vs Non-Financials</strong> (<code>ABS(net_interest_margin) &gt; 0</code> + từ khóa chuẩn hóa Unicode).</li>
+            <li><code>fact_financials</code> thiếu cấu phần Vốn lưu động &amp; Lợi nhuận giữ lại chuẩn VND ở kỳ mới nhất nên <code>altman_z</code> giữ nguyên <code>null</code> thay vì ước lượng sai.</li>
+            <li>TreeSHAP ROE loại bỏ hoàn toàn biến mục tiêu khỏi tập đặc trưng (không rò rỉ dữ liệu) và báo cáo 5-fold CV R².</li>
           </ul>
-          <ul class="en-only">
-            <li><strong>Bronze Layer (Raw Staging):</strong> Immutable raw Parquet/JSON files preserving origin metadata (`retrieved_at`, `source_name`).</li>
-            <li><strong>Silver Layer (Normalized Model):</strong> Deduplicated, type-casted financial line items standardized under Vietnamese Accounting Standards (VAS).</li>
-            <li><strong>Gold Layer (Feature Store & OLAP):</strong> Aggregated financial ratios, profitability metrics, and leverage indicators optimized for MotherDuck Cloud DW & Streamlit.</li>
-          </ul>
         </div>
         <div class="card">
-          <h3><span class="vi-only">Phân bổ Doanh nghiệp Niêm yết theo Sàn</span><span class="en-only">Listed Company Distribution by Exchange</span></h3>
-          <div id="chart-exchanges" style="height:300px;"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 2. PHÂN TÍCH CHỈ SỐ TÀI CHÍNH CỐT LÕI -->
-    <section id="ratios">
-      <h2><span class="vi-only">2. Chỉ số Tài chính & So sánh Hiệu quả Hoạt động</span><span class="en-only">2. Financial Ratios & Performance Benchmarking</span></h2>
-      <div class="grid-2">
-        <div class="card">
-          <h3><span class="vi-only">Phân bổ Ngành nghề Doanh nghiệp Niêm yết</span><span class="en-only">Sector Distribution of Listed Firms</span></h3>
-          <div id="chart-sectors" style="height:360px;"></div>
-        </div>
-        <div class="card">
-          <h3><span class="vi-only">Top Doanh nghiệp Tiêu biểu về ROE & Biên LN</span><span class="en-only">Top Performers by ROE & Profit Margin</span></h3>
-          <div id="chart-top-roe" style="height:360px;"></div>
+          <div class="card-title">
+            <span>Cite VietFin Analytics</span>
+            <div style="display:flex;gap:6px;">
+              <button id="copy-bib" type="button">Copy BibTeX</button>
+              <button id="copy-apa" type="button">Copy APA 7th</button>
+            </div>
+          </div>
+          <pre id="cite-box" class="mono" style="font-size:11.5px;background:var(--surf);padding:10px;border-radius:8px;overflow:auto;margin:0;">@misc{truong2026vietfin,
+  author = {Truong, Nhat Duy},
+  title = {VietFin Analytics: Vietnamese Corporate Financial Intelligence Platform},
+  year = {2026},
+  url = {https://github.com/truong-nhat-duy/vietfin-analytics}
+}</pre>
         </div>
       </div>
 
-      <div class="card scroll">
-        <div class="table-header">
-          <h3><span class="vi-only">Bảng Chỉ số Tài chính Doanh nghiệp Đầu ngành (Gold Layer)</span><span class="en-only">Gold Layer Financial Metrics for Top Listed Companies</span></h3>
-          <input id="ticker-search" type="search" placeholder="Lọc mã cổ phiếu hoặc tên công ty...">
-        </div>
-        <table class="data-table" id="ratios-table">
-          <thead>
-            <tr>
-              <th>Ticker</th>
-              <th>Doanh nghiệp</th>
-              <th>Sàn</th>
-              <th>Ngành</th>
-              <th>ROE (%)</th>
-              <th>ROA (%)</th>
-              <th>D/E Ratio</th>
-              <th>Biên LN Gộp (%)</th>
-              <th>Biên LN Ròng (%)</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- 3. BẢN ĐỒ PHÂN BỔ KHÔNG GIAN (GIS) -->
-    <section id="gis">
-      <h2><span class="vi-only">3. Phân tích Không gian GIS & Cụm Doanh nghiệp</span><span class="en-only">3. Corporate GIS Spatial & Cluster Analysis</span></h2>
-      <div class="card">
-        <h3><span class="vi-only">Bản đồ Phân bố Trụ sở Doanh nghiệp & Vùng Kinh tế Trọng điểm (KEZ)</span><span class="en-only">Corporate Headquarters Distribution & Key Economic Zones (KEZ)</span></h3>
-        <div id="map-vietfin" style="height:520px;border-radius:8px;"></div>
-      </div>
-    </section>
-
-    <!-- 4. MACHINE LEARNING & ĐỊNH GIÁ QUAN T -->
-    <section id="quant">
-      <h2><span class="vi-only">4. Machine Learning, Định giá Quant & Phát hiện Bất thường</span><span class="en-only">4. Machine Learning, Quant Valuation & Anomaly Detection</span></h2>
-      <div class="grid-2">
-        <div class="card">
-          <h3><span class="vi-only">Mô hình Định giá Chiết khấu Dòng tiền (DCF)</span><span class="en-only">Discounted Cash Flow (DCF) Valuation Model</span></h3>
-          <p class="desc">Tính toán giá trị nội tại doanh nghiệp dựa trên dòng tiền tự do (FCF), chi phí vốn bình quân WACC và tốc độ tăng trưởng vĩnh viễn $g$.</p>
-          <div style="background:var(--bg);padding:14px;border-radius:8px;border:1px solid var(--bd);">
-            <code>PV = \sum_{t=1}^{n} \frac{FCF_t}{(1+WACC)^t} + \frac{FCF_n (1+g)}{(WACC - g)(1+WACC)^n}</code>
+      <!-- 16 Verified Academic References -->
+      <div class="card" id="ref-card" style="margin-top:16px;">
+        <div class="card-title" style="flex-wrap:wrap;gap:10px;">
+          <span>
+            <span class="vi-only">Tài liệu Tham khảo &amp; Cơ sở Phương pháp luận (16)</span>
+            <span class="en-only">Academic References &amp; Methodological Foundations (16)</span>
+          </span>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <div class="seg" role="group" aria-label="Citation format">
+              <button id="ref-fmt-apa" class="on" type="button">APA 7th</button>
+              <button id="ref-fmt-bib" type="button">BibTeX</button>
+            </div>
+            <button id="ref-copy-all" type="button">Copy All Filtered (.bib)</button>
           </div>
         </div>
-        <div class="card">
-          <h3><span class="vi-only">Mô hình Cảnh báo Rủi ro Altman Z-Score</span><span class="en-only">Altman Z-Score Bankruptcy Risk Screening</span></h3>
-          <p class="desc">Sử dụng 5 tỷ số tài chính trọng yếu để phân lớp an toàn tài chính (Safe Zone Z > 2.99, Grey Zone 1.81–2.99, Distress Zone Z < 1.81).</p>
-          <div style="background:var(--bg);padding:14px;border-radius:8px;border:1px solid var(--bd);">
-            <code>Z = 1.2 X_1 + 1.4 X_2 + 3.3 X_3 + 0.6 X_4 + 1.0 X_5</code>
-          </div>
+        <div class="toolbar" id="ref-filters">
+          <button class="chip-btn active" type="button" data-reftopic="all"><span class="vi-only">Tất cả (16)</span><span class="en-only">All (16)</span></button>
+          <button class="chip-btn" type="button" data-reftopic="did">DiD &amp; Event Study (5)</button>
+          <button class="chip-btn" type="button" data-reftopic="causal_xai">Causal ML, XAI &amp; Anomaly (5)</button>
+          <button class="chip-btn" type="button" data-reftopic="corp_fin"><span class="vi-only">Tài chính DN Thị trường mới nổi (3)</span><span class="en-only">EM Corporate Finance (3)</span></button>
+          <button class="chip-btn" type="button" data-reftopic="vat_complexity"><span class="vi-only">Thuế VAT &amp; Độ phức tạp KT (3)</span><span class="en-only">VAT &amp; Economic Complexity (3)</span></button>
         </div>
-      </div>
-    </section>
-
-    <!-- 5. AGENSI.IO AGENT SKILL INTEGRATION -->
-    <section id="agensi">
-      <h2><span class="vi-only">5. Tích hợp Agent Skill trên Sàn Agensi.io</span><span class="en-only">5. Agensi.io Marketplace Agent Skill Integration</span></h2>
-      <div class="card">
-        <h3><span class="vi-only">Kỹ năng vietfin-analytics dành cho Agent AI (Claude Code, Cursor, Codex)</span><span class="en-only">vietfin-analytics Skill Package for AI Agents</span></h3>
-        <p class="desc">
-          Bộ kỹ năng được đóng gói theo chuẩn Agensi.io (dung lượng &lt; 50 MB, file root <code>SKILL.md</code>) giúp các đại lý AI gọi hơn 4.500 công cụ dữ liệu, kết nối MotherDuck/DuckDB và phân tích tài chính tự động.
-        </p>
-        <div class="policy-grid">
-          <div class="policy-box">
-            <h4>1. DuckDB / MotherDuck OLAP</h4>
-            <p>Cho phép Agent thực thi trực tiếp các câu lệnh SQL tra cứu BCTC, tính DuPont 3 nhân tố, kiểm tra nợ vay và tỷ lệ sinh lời.</p>
-          </div>
-          <div class="policy-box">
-            <h4>2. Data Fallback Layer</h4>
-            <p>Tích hợp khóa API Yahoo Finance & Finnhub của Agensi.io giúp người mua dùng ngay mà không cần tài khoản API riêng.</p>
-          </div>
-          <div class="policy-box">
-            <h4>3. Zero Disk Persistence</h4>
-            <p>Toàn bộ tài nguyên ngữ cảnh và kỹ năng tải động qua bộ nhớ tạm volatile, bảo đảm an toàn dữ liệu và bản quyền mã nguồn.</p>
-          </div>
+        <div id="ref-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+        <div class="notice" style="margin-top:12px;">
+          <strong><span class="vi-only">Nguồn Dữ liệu &amp; Văn bản Pháp quy:</span><span class="en-only">Data Sources &amp; Statutory Instruments:</span></strong>
+          Harvard Dataverse (<code>doi:10.7910/DVN/XTAQMC</code>) · World Bank WDI · GSO Vietnam Enterprise Survey (VES) · Nghị quyết <code>43/2022/QH15</code> &amp; các Nghị định <code>15/2022</code>, <code>44/2023</code>, <code>94/2023</code>, <code>72/2024</code>, <code>180/2024/NĐ-CP</code>.
         </div>
-      </div>
-    </section>
-
-    <!-- 6. CHUẨN MỰC KẾ TOÁN & THỂ CHẾ -->
-    <section id="policy">
-      <h2><span class="vi-only">6. Chuẩn mực Kế toán Việt Nam (VAS) & Khung Thể chế</span><span class="en-only">6. Vietnamese Accounting Standards (VAS) & Governance</span></h2>
-      <div class="card">
-        <h3><span class="vi-only">Chuẩn hóa Dữ liệu BCTC theo VAS & Minh bạch Thông tin</span><span class="en-only">VAS Financial Standardization & Corporate Transparency</span></h3>
-        <ul class="vi-only">
-          <li><strong>Thống nhất Mẫu biểu BCTC:</strong> Ánh xạ chuẩn mực giữa doanh nghiệp sản xuất, ngân hàng và công ty chứng khoán theo Thông tư 200/2014/TT-BTC.</li>
-          <li><strong>Auditability & Provenance:</strong> Mọi bản ghi dữ liệu đều gắn thẻ `source_name`, `retrieved_at`, và `document_hash` để phục vụ kiểm toán dữ liệu.</li>
-          <li><strong>Quản trị Rủi ro Tỷ giá & Lãi suất:</strong> Hỗ trợ phân tích biến động đòn bẩy tài chính trong bối cảnh thị trường tiền tệ biến động.</li>
-        </ul>
       </div>
     </section>
   </main>
 
   <footer>
     <div class="wrap">
-      VietFin Analytics Platform · Trương Nhật Duy · Fulbright &amp; UEH · GitHub Pages &amp; Streamlit
+      VietFin Analytics Platform · Trương Nhật Duy · <a href="https://github.com/truong-nhat-duy/vietfin-analytics" target="_blank" rel="noopener">GitHub</a> · MIT License
     </div>
   </footer>
+
+  <!-- Ctrl+K Command Palette -->
+  <div id="cmdk-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <input id="cmdk-input" type="search" placeholder="Type ticker or company name (e.g. VNM, FPT, Vietcombank)..." style="width:100%;" />
+      <div id="cmdk-list" class="cmd-list"></div>
+    </div>
+  </div>
 
   <script src="app.js"></script>
 </body>
